@@ -1,3 +1,5 @@
+@file:OptIn(androidx.camera.core.ExperimentalGetImage::class)
+
 package com.dermascan.app.presentation.camera
 
 import android.Manifest
@@ -120,7 +122,6 @@ fun CameraScreen(
     }
 }
 
-@OptIn(androidx.camera.core.ExperimentalGetImage::class)
 private fun ImageProxy.toJpegBytes(): ByteArray {
     val planes = image?.planes ?: return ByteArray(0)
     if (planes.size < 3) return ByteArray(0)
