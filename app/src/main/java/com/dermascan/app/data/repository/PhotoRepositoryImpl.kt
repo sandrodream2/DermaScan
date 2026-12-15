@@ -29,8 +29,8 @@ class PhotoRepositoryImpl @Inject constructor(
                     capturedAt = System.currentTimeMillis()
                 )
             }.fold(
-                onSuccess = { Result.success(it) },
-                onFailure = { Result.failure(AppError.ImageCaptureFailed) }
+                onSuccess = { AppResult.Success(it) },
+                onFailure = { AppResult.Failure(AppError.ImageCaptureFailed) }
             )
         }
 }

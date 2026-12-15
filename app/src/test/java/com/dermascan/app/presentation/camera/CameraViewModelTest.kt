@@ -2,6 +2,7 @@ package com.dermascan.app.presentation.camera
 
 import app.cash.turbine.test
 import com.dermascan.app.core.error.AppError
+import com.dermascan.app.core.error.AppResult
 import com.dermascan.app.domain.model.Photo
 import com.dermascan.app.domain.usecase.SavePhotoUseCase
 import io.mockk.coEvery
@@ -38,7 +39,7 @@ class CameraViewModelTest {
     @Test
     fun `onPhotoCaptured success emits Loading then Success`() = runTest {
         val photo = Photo(id = "1", filePath = "/tmp/1.jpg", capturedAt = 0L)
-        coEvery { savePhotoUseCase(any()) } returns Result.success(photo)
+        coEvery { savePhotoUseCase(any()) } returns AppResult.Success(photo)
 
         viewModel.uiState.test {
             assertEquals(CameraUiState.Idle, awaitItem())
@@ -50,7 +51,7 @@ class CameraViewModelTest {
 
     @Test
     fun `onPhotoCaptured failure emits Loading then Error`() = runTest {
-        coEvery { savePhotoUseCase(any()) } returns Result.failure(AppError.ImageCaptureFailed)
+        coEvery { savePhotoUseCase(any()) } returns AppResult.Failure(AppError.ImageCaptureFailed)
 
         viewModel.uiState.test {
             assertEquals(CameraUiState.Idle, awaitItem())
