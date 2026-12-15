@@ -78,5 +78,6 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.coroutines.core)
+    testImplementation(libs.coroutines.test)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
