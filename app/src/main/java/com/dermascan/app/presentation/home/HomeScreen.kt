@@ -18,7 +18,7 @@ import com.dermascan.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onNewAnalysis: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(text = stringResource(id = R.string.app_name)) })
@@ -36,6 +36,12 @@ fun HomeScreen() {
                 text = stringResource(id = R.string.home_placeholder),
                 style = MaterialTheme.typography.bodyLarge
             )
+            androidx.compose.material3.Button(
+                onClick = onNewAnalysis,
+                modifier = Modifier.padding(top = 24.dp)
+            ) {
+                Text(text = stringResource(id = R.string.home_new_analysis))
+            }
         }
     }
 }
