@@ -3,6 +3,7 @@ package com.dermascan.app.presentation.camera
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dermascan.app.core.error.AppError
+import com.dermascan.app.core.error.AppResult
 import com.dermascan.app.domain.model.Photo
 import com.dermascan.app.domain.usecase.SavePhotoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel

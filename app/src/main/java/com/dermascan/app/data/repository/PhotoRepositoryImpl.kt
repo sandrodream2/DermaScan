@@ -2,6 +2,7 @@ package com.dermascan.app.data.repository
 
 import android.content.Context
 import com.dermascan.app.core.error.AppError
+import com.dermascan.app.core.error.AppResult
 import com.dermascan.app.domain.model.Photo
 import com.dermascan.app.domain.repository.PhotoRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -15,7 +16,7 @@ class PhotoRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : PhotoRepository {
 
-    override suspend fun savePhoto(jpegBytes: ByteArray): Result<Photo, AppError> =
+    override suspend fun savePhoto(jpegBytes: ByteArray): AppResult<Photo> =
         withContext(Dispatchers.IO) {
             runCatching {
                 if (jpegBytes.isEmpty()) error("empty image")
@@ -27,6 +28,9 @@ class PhotoRepositoryImpl @Inject constructor(
                     filePath = file.absolutePath,
                     capturedAt = System.currentTimeMillis()
                 )
-            }.mapError { AppError.ImageCaptureFailed }
+            }.fold(
+                onSuccess = { Result.success(it) },
+                onFailure = { Result.failure(AppError.ImageCaptureFailed) }
+            )
         }
 }
