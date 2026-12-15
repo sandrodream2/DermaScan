@@ -1,4 +1,4 @@
-@file:OptIn(androidx.camera.core.ExperimentalGetImage::class)
+@file:OptIn(ExperimentalGetImage::class)
 
 package com.dermascan.app.presentation.camera
 
@@ -10,6 +10,7 @@ import android.graphics.YuvImage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
