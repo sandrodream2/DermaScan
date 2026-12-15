@@ -1,19 +1,12 @@
-@file:OptIn(ExperimentalGetImage::class)
-
 package com.dermascan.app.presentation.camera
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.ImageFormat
-import android.graphics.Rect
-import android.graphics.YuvImage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -41,7 +34,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dermascan.app.R
-import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.concurrent.Executors
 
 @Composable
@@ -102,12 +95,15 @@ fun CameraScreen(
 
         Button(
             onClick = {
+                val dir = File(context.cacheDir, "captures").apply { mkdirs() }
+                val file = File(dir, "capture_${System.currentTimeMillis()}.jpg")
+                val options = ImageCapture.OutputFileOptions.Builder(file).build()
                 imageCapture.takePicture(
+                    options,
                     Executors.newSingleThreadExecutor(),
-                    object : ImageCapture.OnImageCapturedCallback() {
-                        override fun onCaptureSuccess(image: ImageProxy) {
-                            viewModel.onPhotoCaptured(image.toJpegBytes())
-                            image.close()
+                    object : ImageCapture.OnImageSavedCallback {
+                        override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                            viewModel.onPhotoCaptured(file.readBytes())
                         }
 
                         override fun onError(exception: ImageCaptureException) {
@@ -121,25 +117,4 @@ fun CameraScreen(
             Text(text = stringResource(id = R.string.camera_capture))
         }
     }
-}
-
-private fun ImageProxy.toJpegBytes(): ByteArray {
-    val planes = image?.planes ?: return ByteArray(0)
-    if (planes.size < 3) return ByteArray(0)
-    val ySize = planes[0].buffer.remaining()
-    val uSize = planes[1].buffer.remaining()
-    val vSize = planes[2].buffer.remaining()
-    val nv21 = ByteArray(ySize + uSize + vSize)
-    planes[0].buffer.get(nv21, 0, ySize)
-    val uBytes = ByteArray(uSize).also { planes[1].buffer.get(it) }
-    val vBytes = ByteArray(vSize).also { planes[2].buffer.get(it) }
-    var pos = ySize
-    for (i in uBytes.indices) {
-        nv21[pos++] = vBytes[i]
-        nv21[pos++] = uBytes[i]
-    }
-    val out = ByteArrayOutputStream()
-    YuvImage(nv21, ImageFormat.NV21, width, height, null)
-        .compressToJpeg(Rect(0, 0, width, height), 90, out)
-    return out.toByteArray()
 }
